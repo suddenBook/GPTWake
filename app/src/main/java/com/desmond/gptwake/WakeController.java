@@ -310,7 +310,15 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
         launchStartedAt = SystemClock.elapsedRealtime();
         deeplinkTried = false;
         L.i("CHATGPT_LAUNCH_ATTEMPT route=AssistantActivity");
-        GptLauncher.launchDirect(ctx);
+        if (!GptLauncher.launchDirect(ctx)) {
+            // The direct component failed synchronously (e.g. no longer exported), so waiting
+            // VOICE_CONFIRM_MS for a session that cannot start only adds latency.
+            deeplinkTried = true;
+            L.i("CHATGPT_LAUNCH_ATTEMPT route=deeplink (direct failed immediately)");
+            GptLauncher.launchDeeplink(ctx);
+            later(this::checkVoiceConfirm, DEEPLINK_CONFIRM_MS);
+            return;
+        }
         later(this::checkVoiceConfirm, VOICE_CONFIRM_MS);
     }
 
