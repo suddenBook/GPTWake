@@ -6,6 +6,8 @@ import static org.robolectric.Shadows.shadowOf;
 import android.Manifest;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Vibrator;
+import android.os.VibratorManager;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
@@ -65,6 +67,28 @@ public class SettingsTest {
         WakeWordStore.reset(context);
         assertEquals(WakeWordStore.DEFAULT_LINE, WakeWordStore.keywordLine(lockedContext));
         assertEquals(0.25f, WakeWordStore.threshold(lockedContext), 0f);
+    }
+
+    @Test
+    public void wakeFeedbackIsOffByDefaultAndAvailableBeforeUnlock() {
+        assertFalse(Prefs.wakeSound(context));
+        assertFalse(Prefs.wakeVibrate(context));
+        Prefs.setWakeSound(context, true);
+        Prefs.setWakeVibrate(context, true);
+        Context lockedContext = context.createDeviceProtectedStorageContext();
+        assertTrue(Prefs.wakeSound(lockedContext));
+        assertTrue(Prefs.wakeVibrate(lockedContext));
+    }
+
+    @Test
+    public void wakeFeedbackVibratesOnlyWhenEnabled() {
+        Vibrator vibrator = context.getSystemService(VibratorManager.class).getDefaultVibrator();
+        WakeFeedback.onWakeAccepted(context);
+        assertFalse(shadowOf(vibrator).isVibrating());
+
+        Prefs.setWakeVibrate(context, true);
+        WakeFeedback.onWakeAccepted(context);
+        assertTrue(shadowOf(vibrator).isVibrating());
     }
 
     @Test
