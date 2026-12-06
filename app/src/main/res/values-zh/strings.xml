@@ -43,6 +43,10 @@
 
     <string name="test_mode">测试模式</string>
     <string name="test_mode_desc">命中只记录，不打开 ChatGPT</string>
+    <string name="feedback_title">唤醒提示</string>
+    <string name="feedback_desc">识别到唤醒词后，在打开 ChatGPT 之前立即提示</string>
+    <string name="feedback_sound">提示音</string>
+    <string name="feedback_vibrate">振动</string>
 
     <string name="events_title">最近事件</string>
     <string name="channel_listening">唤醒词监听</string>

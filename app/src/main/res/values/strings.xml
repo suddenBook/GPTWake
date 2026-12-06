@@ -43,6 +43,10 @@
 
     <string name="test_mode">Test mode</string>
     <string name="test_mode_desc">Log hits only, don\'t open ChatGPT</string>
+    <string name="feedback_title">Wake confirmation</string>
+    <string name="feedback_desc">Right after the wake word is accepted, before ChatGPT opens</string>
+    <string name="feedback_sound">Tone</string>
+    <string name="feedback_vibrate">Vibration</string>
 
     <string name="events_title">Recent events</string>
     <string name="channel_listening">Wake word listening</string>

@@ -12,7 +12,8 @@ recognized phrase and its kana reading after a brief pause. All conversion happe
 Chinese/English sensitivity is adjustable, a test mode logs hits without opening
 ChatGPT, and listening pauses automatically when a phone or VoIP call is detected. Listening
 resumes automatically after a reboot, before the first unlock, if it was left enabled. Pressing
-Stop also disables listening on the next boot.
+Stop also disables listening on the next boot. An optional short tone and vibration, both off by
+default, confirm that the wake phrase was accepted before ChatGPT opens.
 
 ---
 
@@ -107,6 +108,7 @@ reads engine state through `produceState` polling, so no engine class has a Comp
 | Path | Contents |
 |---|---|
 | `KwsEngine`, `AudioProbe`, `WakeController`, `WakeService` | Capture loop, inference, state machine, foreground service |
+| `WakeFeedback` | Optional tone and vibration when a wake phrase is accepted |
 | `ShimActivity`, `BootReceiver`, `GptLauncher`, `AudioStateMonitor` | Lock-screen and launch plumbing |
 | `WakeWordTokenizer`, `WakeWordStore`, `WakeLanguage` | Phrase validation, language selection, Direct Boot aware storage |
 | `JapaneseWakeEngine`, `JapaneseText` | Japanese VAD/ASR worker, kanji readings and complete-phrase matching |

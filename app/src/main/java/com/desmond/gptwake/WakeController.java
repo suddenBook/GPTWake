@@ -180,6 +180,8 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
                     + " suppressed=" + suppressedHits);
 
             if (Cfg.evalMode) {
+                // Also in test mode, so a phrase can be tried by ear without opening ChatGPT.
+                WakeFeedback.onWakeAccepted(ctx);
                 L.i("KWS_EVAL_HIT keyword=" + keyword + " timestamp=" + now
                         + " (evaluation mode, ChatGPT not launched)");
                 resumeListening(true);
@@ -190,6 +192,8 @@ public final class WakeController implements AudioProbe.WakeListener, AudioState
                 pauseForCommunication();
                 return;
             }
+            // Before the microphone is released, so the cue comes as early as possible.
+            WakeFeedback.onWakeAccepted(ctx);
             set(State.MIC_HANDOFF);
             handoff();
         });
