@@ -14,6 +14,13 @@ public final class GptLauncher {
     private static final ComponentName GPT_VOICE_COMPONENT = new ComponentName(
             GPT_PACKAGE, "com.openai.voice.assistant.AssistantActivity");
 
+    // ChatGPT (verified on 1.2026.314) only enters voice mode from chat.com/?mode=voice when
+    // the intent carries the same marker as its own launcher "Voice" shortcut; without it the
+    // link just opens the home screen. AssistantActivity is no longer exported in that version.
+    private static final String GPT_SHORTCUT_EXTRA =
+            "com.openai.feature.shortcut.impl.ShortcutInitializer.EXTRA_SHORTCUT";
+    private static final String GPT_SHORTCUT_VALUE = "launcher_shortcut";
+
     public static boolean launchDirect(Context context) {
         try {
             PackageManager pm = context.getPackageManager();
@@ -39,6 +46,7 @@ public final class GptLauncher {
             context.startActivity(new Intent(Intent.ACTION_VIEW,
                     Uri.parse("https://chat.com/?mode=voice"))
                     .setPackage(GPT_PACKAGE)
+                    .putExtra(GPT_SHORTCUT_EXTRA, GPT_SHORTCUT_VALUE)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
             L.i("DEEPLINK_LAUNCH_OK");
             return true;

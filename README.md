@@ -51,8 +51,10 @@ Wake word hit
   ├─ stop feeding, then stop / join / release, wait for the capture config to disappear, drain 250 ms
   ├─ startActivity(com.openai.chatgpt/com.openai.voice.assistant.AssistantActivity)
   │    undocumented internal component; existence, exported flag and permission are checked at
-  │    runtime, falling back to the public deeplink chat.com/?mode=voice
-  └─ confirm the session within 5 s using audio mode plus recording configuration
+  │    runtime. If the check fails, the public deeplink chat.com/?mode=voice is opened at once,
+  │    carrying the extra that ChatGPT's own "Voice" launcher shortcut uses
+  └─ confirm the session within 5 s (7 s after the deeplink) using audio mode plus recording
+     configuration
 
 Session ends
   └─ rebuild AudioRecord and a new OnlineStream inside the same FGS, resume listening
@@ -123,6 +125,14 @@ reads engine state through `produceState` polling, so no engine class has a Comp
 - Android 12L or later (`minSdk 32`); lock-screen voice previously verified on Android 16, Lenovo TB355FU
 - `arm64-v8a` only
 - The official ChatGPT app, installed and signed in
+
+ChatGPT 1.2026.314 and 1.2026.328 do not export `AssistantActivity`, so the lock-screen route
+described above is not available with them. GPTWake then opens voice mode through the deeplink:
+
+- With the screen on, voice mode starts about 1.2 s after the launch.
+- With the screen off, ChatGPT opens but voice mode starts only when the screen is turned on.
+  GPTWake stops waiting after 7 s and resumes listening when that session ends.
+- Launching from a secure lock screen has not been tested on this route.
 
 ### Install
 

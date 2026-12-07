@@ -76,6 +76,28 @@ public class WakeControllerTest {
     }
 
     @Test
+    public void failedDirectLaunchOpensDeeplinkWithoutWaiting() {
+        listen();
+        controller.onKeyword("wake");
+        launcher.when(() -> GptLauncher.launchDirect(any())).thenReturn(false);
+        delayed.get(delayed.size() - 1).run();
+
+        assertEquals(WakeController.State.CHATGPT_LAUNCHING, controller.state());
+        launcher.verify(() -> GptLauncher.launchDeeplink(any()));
+    }
+
+    @Test
+    public void successfulDirectLaunchDoesNotOpenDeeplink() {
+        listen();
+        controller.onKeyword("wake");
+        launcher.when(() -> GptLauncher.launchDirect(any())).thenReturn(true);
+        delayed.get(delayed.size() - 1).run();
+
+        assertEquals(WakeController.State.CHATGPT_LAUNCHING, controller.state());
+        launcher.verify(() -> GptLauncher.launchDeeplink(any()), never());
+    }
+
+    @Test
     public void editingKeywordDuringVoiceKeepsMicrophoneReleased() {
         listen();
         controller.onKeyword("wake");
