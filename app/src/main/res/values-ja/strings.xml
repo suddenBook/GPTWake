@@ -37,6 +37,10 @@
     <string name="action_open_settings">設定を開く</string>
     <string name="test_mode">テストモード</string>
     <string name="test_mode_desc">検出を記録し、ChatGPT は起動しません</string>
+    <string name="feedback_title">検出の合図</string>
+    <string name="feedback_desc">ウェイクワードを検出したら、ChatGPT が開く前に知らせます</string>
+    <string name="feedback_sound">音</string>
+    <string name="feedback_vibrate">振動</string>
     <string name="events_title">最近のイベント</string>
     <string name="channel_listening">ウェイクワードの待ち受け</string>
     <string name="notification_listening">GPTWake がウェイクワードを待ち受け中</string>

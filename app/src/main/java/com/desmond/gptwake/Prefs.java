@@ -28,4 +28,22 @@ public final class Prefs {
     public static void setListeningEnabled(Context c, boolean enabled) {
         sp(c).edit().putBoolean("listening_enabled", enabled).apply();
     }
+
+    /** Play a short tone when a wake phrase is accepted. Off by default. */
+    public static boolean wakeSound(Context c) {
+        return sp(c).getBoolean("wake_sound", false);
+    }
+
+    public static void setWakeSound(Context c, boolean on) {
+        sp(c).edit().putBoolean("wake_sound", on).apply();
+    }
+
+    /** Vibrate when a wake phrase is accepted. Off by default. */
+    public static boolean wakeVibrate(Context c) {
+        return sp(c).getBoolean("wake_vibrate", false);
+    }
+
+    public static void setWakeVibrate(Context c, boolean on) {
+        sp(c).edit().putBoolean("wake_vibrate", on).apply();
+    }
 }

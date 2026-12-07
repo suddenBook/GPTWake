@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -53,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontFamily
@@ -62,8 +64,10 @@ import androidx.compose.ui.unit.dp
 import com.desmond.gptwake.Cfg
 import com.desmond.gptwake.KwsEngine
 import com.desmond.gptwake.JapaneseText
+import com.desmond.gptwake.Prefs
 import com.desmond.gptwake.R
 import com.desmond.gptwake.WakeController
+import com.desmond.gptwake.WakeFeedback
 import com.desmond.gptwake.WakeLanguage
 import com.desmond.gptwake.WakeWordStore
 import com.desmond.gptwake.WakeWordTokenizer
@@ -171,6 +175,7 @@ private fun ScreenBody(
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 PermissionsCard(permissions, onRunStep)
+                FeedbackCard()
                 TestModeCard(Modifier.weight(1f))
             }
         }
@@ -178,6 +183,7 @@ private fun ScreenBody(
         WakeWordCard(tokenizer, selection, applyWord, resetWord)
         SensitivityCard(onRestartListening, selection.language)
         PermissionsCard(permissions, onRunStep)
+        FeedbackCard()
         TestModeCard()
     }
 
@@ -565,6 +571,49 @@ private fun PermissionsCard(
             stringResource(R.string.perm_assistant), stringResource(R.string.perm_assistant_why),
             permissions.assistant, SetupStep.ASSISTANT, onRunStep,
         )
+    }
+}
+
+/** Optional tone and vibration when a wake phrase is accepted. Both are off by default. */
+@Composable
+private fun FeedbackCard(modifier: Modifier = Modifier) {
+    val context = LocalContext.current
+    var sound by remember { mutableStateOf(Prefs.wakeSound(context)) }
+    var vibrate by remember { mutableStateOf(Prefs.wakeVibrate(context)) }
+    val canVibrate = remember { WakeFeedback.canVibrate(context) }
+
+    SectionCard(stringResource(R.string.feedback_title), modifier = modifier) {
+        Text(
+            stringResource(R.string.feedback_desc),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        FeedbackSwitch(stringResource(R.string.feedback_sound), sound) {
+            sound = it
+            Prefs.setWakeSound(context, it)
+        }
+        // Hidden on devices without a vibrator, such as most tablets.
+        if (canVibrate) {
+            FeedbackSwitch(stringResource(R.string.feedback_vibrate), vibrate) {
+                vibrate = it
+                Prefs.setWakeVibrate(context, it)
+            }
+        }
+    }
+}
+
+/** The whole row toggles, so the label is a touch target and reads as one switch. */
+@Composable
+private fun FeedbackSwitch(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth()
+            .toggleable(value = checked, role = Role.Switch, onValueChange = onChange)
+            .padding(top = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = null)
     }
 }
 

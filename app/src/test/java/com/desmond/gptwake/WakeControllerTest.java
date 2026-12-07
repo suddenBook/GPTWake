@@ -194,4 +194,38 @@ public class WakeControllerTest {
         verify(engine).newStream();
         assertEquals(WakeController.State.KWS_LISTENING, controller.state());
     }
+
+    @Test
+    public void acceptedWakeWordGivesFeedbackBeforeHandoff() {
+        try (MockedStatic<WakeFeedback> feedback = mockStatic(WakeFeedback.class)) {
+            listen();
+            controller.onKeyword("wake");
+            assertEquals(WakeController.State.MIC_HANDOFF, controller.state());
+            feedback.verify(() -> WakeFeedback.onWakeAccepted(any()));
+        }
+    }
+
+    @Test
+    public void testModeHitGivesFeedbackWithoutLaunching() {
+        Cfg.evalMode = true;
+        try (MockedStatic<WakeFeedback> feedback = mockStatic(WakeFeedback.class)) {
+            listen();
+            controller.onKeyword("wake");
+            feedback.verify(() -> WakeFeedback.onWakeAccepted(any()));
+            launcher.verifyNoInteractions();
+        } finally {
+            Cfg.evalMode = false;
+        }
+    }
+
+    @Test
+    public void hitDuringCallGivesNoFeedback() {
+        try (MockedStatic<WakeFeedback> feedback = mockStatic(WakeFeedback.class)) {
+            listen();
+            monitor.when(AudioStateMonitor::isCommunicationMode).thenReturn(true);
+            controller.onKeyword("wake");
+            assertEquals(WakeController.State.EXTERNAL_COMMUNICATION, controller.state());
+            feedback.verifyNoInteractions();
+        }
+    }
 }
